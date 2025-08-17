@@ -1,11 +1,121 @@
-import Hospital from "../models/hospitalModel.js";
+import mongoose from 'mongoose';
+import Hospital from "../models/hospitalmodel.js";
 import ICU from "../models/icuModel.js";
 import Task from "../models/taskModel.js";
 import User from "../models/userModel.js";
 import Service from "../models/serviceModel.js";
-import VacationRequest from "../models/vacationRequestModel.js";
+import VisitorRoom from "../models/visitorsRoomModel.js";
 import ErrorHandler from "../utils/errorHandler.js";
 import { io } from "../index.js";
+import { HospitalService } from '../services/hospitalService.js';
+
+// Helper function for async error handling
+const asyncHandler = fn => (req, res, next) => {
+    Promise.resolve(fn(req, res, next)).catch(next);
+};
+// Hospital Manager Assignments
+export const assignManagerToHospital = asyncHandler(async (req, res) => {
+    const { hospitalId } = req.params;
+    const { userId } = req.body;
+
+    // Verify user exists and is not already a manager
+    const user = await User.findById(userId);
+    if (!user) {
+        throw new ErrorHandler('User not found', 404);
+    }
+
+    // Update user role and hospital
+    user.role = 'HospitalManager';
+    user.managedHospital = hospitalId;
+    await user.save();
+
+    // Add manager to hospital
+    const hospital = await HospitalService.manageHospitalStaff(hospitalId, {
+        userId,
+        action: 'addManager'
+    });
+
+    res.status(200).json({
+        success: true,
+        data: {
+            hospital,
+            manager: {
+                id: user._id,
+                name: user.userName,
+                email: user.email
+            }
+        }
+    });
+});
+
+export const removeManagerFromHospital = asyncHandler(async (req, res) => {
+    const { hospitalId, managerId } = req.params;
+
+    // Verify user is a manager of this hospital
+    const user = await User.findById(managerId);
+    if (!user || user.role !== 'HospitalManager' || !user.managedHospital.equals(hospitalId)) {
+        throw new ErrorHandler('Invalid manager or hospital assignment', 400);
+    }
+
+    // Remove manager role and hospital assignment
+    user.role = 'User';
+    user.managedHospital = null;
+    await user.save();
+
+    // Remove manager from hospital
+    const hospital = await HospitalService.manageHospitalStaff(hospitalId, {
+        userId: managerId,
+        action: 'removeManager'
+    });
+
+    res.status(200).json({
+        success: true,
+        data: { hospital }
+    });
+});
+
+export const getHospitalManagers = asyncHandler(async (req, res) => {
+    const { hospitalId } = req.params;
+
+    const managers = await User.find({
+        role: 'HospitalManager',
+        managedHospital: hospitalId
+    }).select('userName email phone');
+
+    res.status(200).json({
+        success: true,
+        results: managers.length,
+        data: { managers }
+    });
+});
+
+export const updateHospitalAsManager = asyncHandler(async (req, res) => {
+    const { hospitalId } = req.params;
+    const managerId = req.user._id; // From auth middleware
+
+    // Verify manager has permission
+    const user = await User.findById(managerId);
+    if (!user || user.role !== 'HospitalManager' || !user.managedHospital.equals(hospitalId)) {
+        throw new ErrorHandler('You do not have permission to update this hospital', 403);
+    }
+
+    // Only allow updating certain fields
+    const allowedUpdates = ['name', 'address', 'phoneNumber', 'description'];
+    const updates = {};
+    Object.keys(req.body).forEach(key => {
+        if (allowedUpdates.includes(key)) {
+            updates[key] = req.body[key];
+        }
+    });
+
+    const hospital = await HospitalService.updateHospital(hospitalId, updates);
+
+    res.status(200).json({
+        success: true,
+        data: { hospital }
+    });
+});
+
 export const assignBackupManager = async (req, res, next) => {
   try {
     const { hospitalId, backupManagerId } = req.body;
@@ -269,7 +379,7 @@ export const createAndAssignTask = async (req, res, next) => {
     const employee = await User.findById(employeeId);
     if (
       !employee ||
-      !["Nurse", "Cleaner", "Receptionist"].includes(employee.role)
+                  !["Nurse", "Receptionist"].includes(employee.role)
     ) {
       return next(
         new ErrorHandler(
@@ -342,93 +452,7 @@ export const registerVisitorRoom = async (req, res, next) => {
   }
 };
 
-export const handleVacationRequest = async (req, res, next) => {
-  try {
-    const { employeeId, startDate, endDate } = req.body;
 
-    const newRequest = new VacationRequest({
-      employee: employeeId,
-      startDate,
-      endDate,
-    });
-
-    await newRequest.save();
-
-    res.status(201).json({
-      success: true,
-      message: "Vacation request handled successfully",
-      data: newRequest,
-    });
-  } catch (error) {
-    next(
-      new ErrorHandler(
-        `Error while handling vacation request: ${error.message}`,
-        500
-      )
-    );
-  }
-};
-export const updateVacationRequest = async (req, res, next) => {
-  try {
-    const { requestId } = req.params;
-    const { status } = req.body;
-
-    const vacationRequest = await VacationRequest.findById(requestId);
-
-    if (!vacationRequest) {
-      return next(new ErrorHandler("Vacation request not found", 404));
-    }
-
-    vacationRequest.status = status;
-    await vacationRequest.save();
-
-    res.status(200).json({
-      success: true,
-      message: "Vacation request updated successfully",
-      data: vacationRequest,
-    });
-  } catch (error) {
-    next(
-      new ErrorHandler(
-        `Error while updating vacation request: ${error.message}`,
-        500
-      )
-    );
-  }
-};
-
-export const viewVacationRequests = async (req, res, next) => {
-  try {
-    const { employeeId } = req.query;
-
-    let query = {};
-    if (employeeId) {
-      query.employee = employeeId;
-    }
-
-    const vacationRequests = await VacationRequest.find(query).populate(
-      "employee",
-      "firstName lastName"
-    );
-
-    if (vacationRequests.length === 0) {
-      return next(new ErrorHandler("No vacation requests found", 404));
-    }
-
-    res.status(200).json({
-      success: true,
-      message: "Vacation requests retrieved successfully",
-      data: vacationRequests,
-    });
-  } catch (error) {
-    next(
-      new ErrorHandler(
-        `Error while retrieving vacation requests: ${error.message}`,
-        500
-      )
-    );
-  }
-};
 
 export const calculateFees = async (req, res, next) => {
   try {

@@ -8,13 +8,15 @@ import fileUpload from "express-fileupload";
 import { Server } from "socket.io";
 import { createServer } from "http";
 import hospitalRoutes from "./routes/hospitalRoutes.js";
+import hospitalManagerRoutes from "./routes/hospitalManagerRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
 import patientRoutes from "./routes/patientRoutes.js";
 import doctorRoutes from "./routes/doctorRoutes.js";
 import managerRoutes from "./routes/managerRoutes.js";
 import nurseRoutes from "./routes/nurseRoutes.js";
-import cleanerRoutes from "./routes/cleanerRoutes.js";
+import authRoutes from "./routes/authRoutes.js";
+
 import receptionistRoutes from "./routes/receptionistRoutes.js";
 import { errorHandler } from "./utils/errorHandler.js";
 
@@ -39,25 +41,23 @@ const mongoUrl = process.env.MONGO_URL;
   }
 })();
 
-// Middleware
-const allowedOrigins = [process.env.FRONTEND_URL];
-app.use(
-  cors({
-    origin: allowedOrigins,
-    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    credentials: true,
-  })
-);
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-app.use(morgan("dev"));
+// Import security configurations
+import { securityMiddleware, corsOptions, fileUploadConfig } from './config/security.js';
+
+// Apply security middleware
+app.use(securityMiddleware);
+
+// Basic middleware
+app.use(cors(corsOptions));
+app.use(express.json({ limit: '10kb' })); // Limit body size
+app.use(express.urlencoded({ extended: true, limit: '10kb' }));
 app.use(cookieParser());
-app.use(
-  fileUpload({
-    useTempFiles: true,
-    tempFileDir: "./temp/",
-  })
-);
+
+// Logging
+app.use(morgan('dev'));
+
+// File upload
+app.use(fileUpload(fileUploadConfig));
 
 // Routes
 app.use("/admin", adminRoutes);
@@ -65,10 +65,12 @@ app.use("/patient", patientRoutes);
 app.use("/doctor", doctorRoutes);
 app.use("/manager", managerRoutes);
 app.use("/nurse", nurseRoutes);
-app.use("/cleaner", cleanerRoutes);
+
 app.use("/receptionist", receptionistRoutes);
-app.use("/user", userRoutes);
+app.use("/auth", authRoutes);
+app.use("/users", userRoutes);
 app.use("/hospital", hospitalRoutes);
+app.use("/hospital-manager", hospitalManagerRoutes);
 
 // Error Handling Middleware
 app.use(errorHandler);

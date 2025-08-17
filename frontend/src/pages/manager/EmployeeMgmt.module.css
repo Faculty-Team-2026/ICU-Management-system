@@ -1,0 +1,55 @@
+.employeeMgmtContainer {
+  padding: var(--space-6);
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.employeesList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--space-6);
+  margin-top: var(--space-6);
+}
+
+.employeeCard {
+  background: var(--bg-card);
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  border-left: 4px solid var(--primary-600);
+  transition: box-shadow var(--transition-fast), border-color var(--transition-fast);
+}
+
+.employeeCard:hover {
+  box-shadow: var(--shadow-lg);
+  border-left-color: var(--primary-700);
+}
+
+.employeeCard h3 {
+  margin: 0 0 var(--space-2) 0;
+  color: var(--text-primary);
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+}
+
+.employeeCard p {
+  margin: var(--space-1) 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-base);
+}
+
+@media (prefers-color-scheme: dark) {
+  .employeeCard {
+    background: var(--bg-card);
+    border-left-color: var(--primary-400);
+  }
+  .employeeCard:hover {
+    border-left-color: var(--primary-300);
+  }
+  .employeeCard h3 {
+    color: var(--text-primary);
+  }
+  .employeeCard p {
+    color: var(--text-secondary);
+  }
+} 

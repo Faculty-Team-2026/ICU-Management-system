@@ -10,12 +10,15 @@ import {
   trackEmployeeTasks,
   createAndAssignTask,
   registerVisitorRoom,
-  handleVacationRequest,
-  updateVacationRequest,
-  viewVacationRequests,
+
   calculateFees,
   viewAllEmployees,
   viewICUById,
+  // Hospital Manager functions
+  assignManagerToHospital,
+  removeManagerFromHospital,
+  getHospitalManagers,
+  updateHospitalAsManager
 } from "../controllers/managerController.js";
 
 const router = express.Router();
@@ -30,12 +33,15 @@ router.delete("/remove-employee/:userId", removeEmployee);
 router.get("/track-employee-tasks", trackEmployeeTasks);
 router.post("/create-and-assign-task", createAndAssignTask);
 router.post("/register-visitor-room", registerVisitorRoom);
-router.post("/handle-vacation-request", handleVacationRequest);
-router.put("/update-vacation-request/:requestId", updateVacationRequest);
-router.get("/view-vacation-requests", viewVacationRequests);
 router.get("/calculate-fees/:userId", calculateFees);
 router.get("/view-icu-byid/:icuId", viewICUById);
 
 router.get("/view-all-employees/:managerId", viewAllEmployees);
+
+// Hospital Management Routes
+router.post("/hospitals/:hospitalId/managers", assignManagerToHospital);
+router.delete("/hospitals/:hospitalId/managers/:managerId", removeManagerFromHospital);
+router.get("/hospitals/:hospitalId/managers", getHospitalManagers);
+router.put("/hospitals/:hospitalId", updateHospitalAsManager);
 
 export default router;

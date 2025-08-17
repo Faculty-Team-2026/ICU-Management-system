@@ -1,25 +1,24 @@
 import express from 'express';
-
-import{
-    createUser,
-    loginUser,
-    verifyToken,
+import { 
+    getMe, 
+    updateMe, 
+    deleteMe,
+    getUser,
     updateUser,
-    updateMedicalDetails,
-    showUserDetails,
-    sendemail,
+    deleteUser
 } from '../controllers/userController.js';
+import { authMiddleware, requireAdmin } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
-router.post("/send-email", sendemail);
-router.post('/create-user', createUser);
-router.post('/login-user', loginUser);
-// router.get("/verify-token", verifyToken);
-router.post("/verify-token", verifyToken);
-//router.put("/update-user", updateUser);
-router.put("/:userId/update-medical-details", updateMedicalDetails);
-router.get('/details/:userId', showUserDetails);
 
+// Profile routes (for logged-in user)
+router.get('/me', authMiddleware, getMe);
+router.put('/me', authMiddleware, updateMe);
+router.delete('/me', authMiddleware, deleteMe);
 
+// User management routes (generic endpoints)
+router.get('/:id', authMiddleware, getUser);
+router.put('/:id', authMiddleware, updateUser);
+router.delete('/:id', authMiddleware, requireAdmin, deleteUser);
 
 export default router;

@@ -26,9 +26,7 @@ export const jsontoken = (user, message, statusCode, res) => {
     case "Nurse":
       cookieName = "nurseToken";
       break;
-    case "Cleaner":
-      cookieName = "cleanerToken";
-      break;
+
     case "Receptionist":
       cookieName = "receptionistToken";
       break;

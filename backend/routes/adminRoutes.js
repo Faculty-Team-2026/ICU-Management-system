@@ -1,36 +1,34 @@
 import express from "express";
 const router = express.Router();
-
+import { verifyToken, isAdmin } from "../utils/authMiddleware.js";
 import {
-  addHospital,
-  viewHospitals,
+  getAllUsers,
+  getUserById,
+  createUser,
+  updateUser,
+  deleteUser,
+  updateUserRole,
+  getAllHospitals,
   deleteHospital,
-  blockHospital,
-  unblockHospital,
-  createManagerAccount,
-  createAdminAccount,
-  assignManager,
-  viewAllAdmins,
-  viewAllManagers,
-  searchManagerWithHospitals,
-  searchHospitalWithFeedbacks,
-  viewHospitalsRating,
-  viewAnManager,
+  getSystemStats
 } from "../controllers/adminController.js";
 
-router.post("/add-hospital", addHospital);
-router.put("/block-hospital/:id", blockHospital);
-router.get("/view-hospitals", viewHospitals);
-router.delete("/delete-hospital/:id", deleteHospital);
-router.post("/assign-manager", assignManager);
-router.put("/unblock-hospital/:id", unblockHospital);
-router.post("/create-manager-account", createManagerAccount);
-router.post("/create-admin-account", createAdminAccount);
-router.get("/view-all-admins", viewAllAdmins);
-router.get("/view-all-managers", viewAllManagers);
-router.get("/search-manager-with-hospitals", searchManagerWithHospitals);
-router.get("/search-hospital-with-feedbacks/:hospitalId",searchHospitalWithFeedbacks);
-router.get("/view-an-managers/:id", viewAnManager);
-router.get("/view-hospitals-rating", viewHospitalsRating);
+// Apply auth middleware to all admin routes
+router.use(verifyToken, isAdmin);
+
+// User Management Routes
+router.get("/users", getAllUsers);
+router.post("/users", createUser);
+router.get("/users/:id", getUserById);
+router.put("/users/:id", updateUser);
+router.delete("/users/:id", deleteUser);
+router.put("/users/:id/role", updateUserRole);
+
+// Hospital Management Routes
+router.get("/hospitals", getAllHospitals);
+router.delete("/hospitals/:id", deleteHospital);
+
+// System Statistics Route
+router.get("/stats", getSystemStats);
 
 export default router;

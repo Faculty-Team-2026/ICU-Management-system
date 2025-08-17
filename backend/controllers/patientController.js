@@ -1,10 +1,12 @@
+import patientService from '../services/patientService.js';
+import { asyncHandler } from '../utils/errorHandler.js';
 import ICU from "../models/icuModel.js";
-import Hospital from "../models/hospitalModel.js";
+import Hospital from "../models/hospitalmodel.js";
 import VisitorRoom from "../models/visitorsRoomModel.js";
 import Service from "../models/serviceModel.js";
 import User from "../models/userModel.js";
 import Feedback from "../models/feedbackModel.js";
-import { app, io } from "../index.js";
+import { io } from "../index.js";
 
 export const fetchAvailableICUs = async (longitude, latitude) => {
   // Fetch available ICUs from the database
@@ -362,3 +364,96 @@ export const createService = async (req, res) => {
     });
   }
 };
+
+// Profile Management
+export const getPatientProfile = asyncHandler(async (req, res) => {
+    const profile = await patientService.getPatientProfile(req.params.id);
+    res.status(200).json({
+        success: true,
+        data: profile
+    });
+});
+
+export const updatePatientProfile = asyncHandler(async (req, res) => {
+    const profile = await patientService.updatePatientProfile(req.params.id, req.body);
+    res.status(200).json({
+        success: true,
+        message: 'Profile updated successfully',
+        data: profile
+    });
+});
+
+// Medical History & Reports
+export const getMedicalHistory = asyncHandler(async (req, res) => {
+    const history = await patientService.getMedicalHistory(req.params.id);
+    res.status(200).json({
+        success: true,
+        data: history
+    });
+});
+
+export const getHealthReports = asyncHandler(async (req, res) => {
+    const reports = await patientService.getHealthReports(req.params.id);
+    res.status(200).json({
+        success: true,
+        data: reports
+    });
+});
+
+// Appointments
+export const createAppointment = asyncHandler(async (req, res) => {
+    const appointment = await patientService.createAppointment(req.params.id, req.body);
+    res.status(201).json({
+        success: true,
+        message: 'Appointment created successfully',
+        data: appointment
+    });
+});
+
+export const getAppointments = asyncHandler(async (req, res) => {
+    const appointments = await patientService.getAppointments(req.params.id);
+    res.status(200).json({
+        success: true,
+        data: appointments
+    });
+});
+
+export const cancelAppointment = asyncHandler(async (req, res) => {
+    const appointment = await patientService.cancelAppointment(
+        req.params.id,
+        req.params.appointmentId,
+        req.body.cancellationReason
+    );
+    res.status(200).json({
+        success: true,
+        message: 'Appointment cancelled successfully',
+        data: appointment
+    });
+});
+
+// Feedback
+export const submitFeedback = asyncHandler(async (req, res) => {
+    const feedback = await patientService.submitFeedback(req.params.id, req.body);
+    res.status(201).json({
+        success: true,
+        message: 'Feedback submitted successfully',
+        data: feedback
+    });
+});
+
+export const getFeedbackHistory = asyncHandler(async (req, res) => {
+    const feedback = await patientService.getFeedbackHistory(req.params.id);
+    res.status(200).json({
+        success: true,
+        data: feedback
+    });
+});
+
+// Hospital Info
+export const getHospitalInfo = asyncHandler(async (req, res) => {
+    const hospital = await patientService.getHospitalInfo(req.params.id);
+    res.status(200).json({
+        success: true,
+        data: hospital
+    });
+});

@@ -1,5 +1,39 @@
 {
+  "name": "icu-management-system",
+  "version": "1.0.0",
+  "description": "Advanced ICU Management System with role-based access",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:frontend": "cd frontend && npm run dev",
+    "dev:backend": "cd backend && npm run dev",
+    "build": "npm run build:frontend",
+    "build:frontend": "cd frontend && npm run build",
+    "install:all": "npm install && cd frontend && npm install && cd ../backend && npm install",
+    "start": "cd backend && npm start",
+    "lint": "npm run lint:frontend && npm run lint:backend",
+    "lint:frontend": "cd frontend && npm run lint",
+    "lint:backend": "cd backend && npm run lint",
+    "clean": "if exist node_modules rmdir /s /q node_modules && if exist frontend\\node_modules rmdir /s /q frontend\\node_modules && if exist backend\\node_modules rmdir /s /q backend\\node_modules",
+    "setup": "npm run install:all && npm run build",
+    "db:cleanup": "cd backend && npm install && node scripts/cleanupDatabase.js",
+    "db:validate": "cd backend && npm install && node scripts/cleanupDatabase.js --validate-only"
+  },
+  "keywords": [
+    "icu",
+    "management",
+    "healthcare",
+    "hospital",
+    "react",
+    "nodejs",
+    "express",
+    "mongodb"
+  ],
+  "author": "ICU Management Team",
+  "license": "MIT",
   "devDependencies": {
+    "concurrently": "^8.2.2",
     "eslint": "^8.57.1",
     "eslint-config-react-app": "^7.0.1",
     "vite-plugin-eslint": "^1.8.1"
@@ -8,5 +42,9 @@
     "axios": "^1.7.9",
     "express": "^4.21.2",
     "react-router-dom": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=8.0.0"
   }
 }

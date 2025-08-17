@@ -12,38 +12,17 @@ const userSchema = new mongoose.Schema(
             type: Number,
             unique: true,
         },
-        userName: {
+        name: {
             type: String,
             required: true,
-            minlength: [2, "Username is required"],
-        },
-        firstName: {
-            type: String,
-            required: true,
-            minlength: [2, "First Name is required"],
-        },
-        lastName: {
-            type: String,
-            required: true,
-            minlength: [2, "Last Name is required"],
         },
         email: {
             type: String,
-            required: false,
+            required: true,
             unique: true,
             validate: [validator.isEmail, "Invalid email address"],
         },
-        gender: {
-            type: String,
-            required: true,
-            enum: ["Male", "Female"],
-        },
-        phone: {
-            type: String,
-            required: true,
-            minlength: [2, "Phone number is required"],
-        },
-        userPass: {
+        password: {
             type: String,
             required: true,
             minlength: [6, "Password must be at least 6 characters"],
@@ -56,11 +35,18 @@ const userSchema = new mongoose.Schema(
                 "Patient",
                 "Doctor",
                 "Admin",
-                "Manager",
+                "HospitalManager",
                 "Nurse",
-                "Cleaner",
                 "Receptionist",
             ],
+            default: "Patient",
+        },
+        phone: {
+            type: String,
+        },
+        hospitalId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Hospital",
         },
         
         services: [
@@ -92,14 +78,23 @@ const userSchema = new mongoose.Schema(
             default: 0,
         },
 
-        // Specific fields for Managers
-        assignedDepartments: [{ type: mongoose.Schema.Types.ObjectId, ref: "Department" }],
-        assignedEmployees: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }], // Employees under their management
-
-
-        //for employees
-
-        assignedManager: { type: mongoose.Schema.Types.ObjectId, ref: "Manager" },
+        // Specific fields for Hospital Managers
+        managedHospital: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Hospital",
+            required: function() { return this.role === 'HospitalManager'; }
+        },
+        permissions: {
+            type: [{
+                type: String,
+                enum: ['manage_staff', 'view_reports', 'edit_hospital', 'manage_departments']
+            }],
+            default: function() {
+                return this.role === 'HospitalManager' ?
+                    ['manage_staff', 'view_reports', 'edit_hospital', 'manage_departments'] :
+                    [];
+            }
+        },
 
 
 
@@ -117,8 +112,7 @@ const userSchema = new mongoose.Schema(
         // Fields for Nurses
         shifts: [{ type: mongoose.Schema.Types.ObjectId, ref: "Shift" }],
 
-        // Fields for Cleaners
-        roomsToClean: [{ type: String }], // List of room identifiers to clean
+
 
         // Common timestamps for all roles
     },
@@ -129,14 +123,14 @@ const userSchema = new mongoose.Schema(
 userSchema.plugin(AutoIncrement, { inc_field: "userId" });
 userSchema.index({ location: "2dsphere" });
 userSchema.pre("save", async function (next) {
-    if (!this.isModified("userPass")) {
+    if (!this.isModified("password")) {
         return next();
     }
-    this.userPass = await bcrypt.hash(this.userPass, 10);
+    this.password = await bcrypt.hash(this.password, 10);
     next();
 });
 userSchema.methods.comparePassword = async function (enteredPassword) {
-    return await bcrypt.compare(enteredPassword, this.userPass);
+    return await bcrypt.compare(enteredPassword, this.password);
 };
 userSchema.methods.generateJsonWebToken = function () {
     return jwt.sign(

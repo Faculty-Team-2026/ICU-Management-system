@@ -1,0 +1,356 @@
+/* Modern Login Form - ICU Management System */
+.login-form {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 480px;
+  margin: 40px auto;
+  padding: var(--space-8);
+  background: var(--bg-card);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-xl);
+  border: 1px solid var(--border-light);
+  transition: all var(--transition-normal);
+  position: relative;
+  overflow: hidden;
+}
+
+.login-form::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--primary-600);
+}
+
+.login-form::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--primary-50);
+  opacity: 0;
+  transition: opacity var(--transition-normal);
+}
+
+.login-form:hover::after {
+  opacity: 0.3;
+}
+
+.login-form:hover {
+  box-shadow: var(--shadow-2xl);
+  transform: translateY(-4px);
+}
+
+h2 {
+  text-align: center;
+  color: var(--text-primary);
+  font-size: var(--font-size-3xl);
+  margin-bottom: var(--space-8);
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  position: relative;
+  z-index: 1;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: var(--space-6);
+  position: relative;
+  z-index: 1;
+}
+
+.form-group {
+  position: relative;
+}
+
+label {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--text-primary);
+  transition: color var(--transition-normal);
+}
+
+input,
+select {
+  width: 100%;
+  padding: var(--space-4);
+  font-size: var(--font-size-base);
+  border: 2px solid var(--border-medium);
+  border-radius: var(--radius-lg);
+  transition: all var(--transition-normal);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-weight: 500;
+  font-family: inherit;
+}
+
+input::placeholder {
+  color: var(--text-tertiary);
+  font-weight: 400;
+}
+
+input:focus,
+select:focus {
+  border-color: var(--primary-500);
+  background: var(--bg-elevated);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  outline: none;
+  transform: translateY(-1px);
+}
+
+input:hover,
+select:hover {
+  border-color: var(--primary-400);
+  background: var(--bg-elevated);
+  transform: translateY(-1px);
+}
+
+input:disabled,
+select:disabled {
+  background: var(--bg-tertiary);
+  color: var(--text-tertiary);
+  cursor: not-allowed;
+  border-color: var(--border-light);
+}
+
+select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' fill='%233b82f6'%3E%3Cpath d='M10 14l-5-5 1.5-1.5L10 11l3.5-3.5L15 9l-5 5z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right var(--space-4) center;
+  padding-right: var(--space-12);
+}
+
+button {
+  padding: var(--space-4);
+  background: var(--primary-600);
+  color: var(--text-inverse);
+  border: none;
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  transition: all var(--transition-normal);
+  text-align: center;
+  margin-top: var(--space-4);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  box-shadow: var(--shadow-md);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+}
+
+button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  transition: left 0.5s;
+}
+
+button:hover::before {
+  left: 100%;
+}
+
+button:hover {
+  background: var(--primary-700);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--primary-500);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  background: var(--neutral-400);
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+  opacity: 0.7;
+}
+
+/* Spinner animation for loading state */
+.spinner {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.register-button {
+  background: var(--success-600);
+  margin: var(--space-2) auto;
+  display: block;
+  width: 100%;
+  max-width: 300px;
+}
+
+.register-button:hover {
+  background: var(--success-700);
+}
+
+.error-message {
+  color: var(--error-600);
+  font-size: var(--font-size-sm);
+  margin-top: var(--space-2);
+  text-align: left;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: var(--error-50);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--error-200);
+}
+
+.error-message::before {
+  content: '⚠️';
+  font-size: var(--font-size-base);
+}
+
+.success-message {
+  color: var(--success-600);
+  font-size: var(--font-size-base);
+  margin-top: var(--space-4);
+  text-align: center;
+  font-weight: 600;
+  padding: var(--space-3);
+  background: var(--success-50);
+  border: 1px solid var(--success-200);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.success-message::before {
+  content: '✓';
+  font-size: var(--font-size-lg);
+  font-weight: bold;
+}
+
+.account-message {
+  display: block;
+  margin-top: var(--space-4);
+  font-size: var(--font-size-sm);
+  color: var(--text-tertiary);
+  text-align: center;
+  font-weight: 500;
+}
+
+/* Responsive Design */
+@media (max-width: 480px) {
+  .login-form {
+    width: 95%;
+    padding: var(--space-6);
+    margin: 20px auto;
+  }
+
+  h2 {
+    font-size: var(--font-size-2xl);
+    margin-bottom: var(--space-6);
+  }
+
+  input,
+  select,
+  button,
+  .register-button {
+    font-size: var(--font-size-base);
+    padding: var(--space-3);
+  }
+
+  label {
+    font-size: var(--font-size-sm);
+  }
+
+  .error-message {
+    font-size: var(--font-size-xs);
+  }
+}
+
+/* Dark Mode Support */
+@media (prefers-color-scheme: dark) {
+  .login-form {
+    background: var(--bg-card);
+    border-color: var(--border-light);
+  }
+  
+  .login-form::after {
+    background: rgba(59, 130, 246, 0.1);
+  }
+  
+  h2 {
+    color: var(--text-primary);
+  }
+  
+  label {
+    color: var(--text-primary);
+  }
+  
+  input,
+  select {
+    background: var(--bg-card);
+    color: var(--text-primary);
+    border-color: var(--border-medium);
+  }
+  
+  input:focus,
+  select:focus {
+    background: var(--bg-elevated);
+  }
+  
+  input:hover,
+  select:hover {
+    background: var(--bg-elevated);
+  }
+  
+  input:disabled,
+  select:disabled {
+    background: var(--bg-tertiary);
+    color: var(--text-tertiary);
+    border-color: var(--border-light);
+  }
+  
+  .error-message {
+    background: rgba(239, 68, 68, 0.1);
+    border-color: var(--error-400);
+    color: var(--error-200);
+  }
+  
+  .success-message {
+    background: rgba(34, 197, 94, 0.1);
+    border-color: var(--success-400);
+    color: var(--success-200);
+  }
+  
+  .account-message {
+    color: var(--text-tertiary);
+  }
+} 
