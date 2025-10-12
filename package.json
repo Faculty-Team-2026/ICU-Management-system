@@ -1,8 +1,15 @@
 {
+  "scripts": {
+    "backend": "npm -C backend run dev",
+    "frontend": "npm -C frontend run dev",
+    "dev": "concurrently -n backend,frontend -c green,blue \"npm:backend\" \"npm:frontend\"",
+    "setup": "npm -C backend install && npm -C frontend install"
+  },
   "devDependencies": {
     "eslint": "^8.57.1",
     "eslint-config-react-app": "^7.0.1",
-    "vite-plugin-eslint": "^1.8.1"
+    "vite-plugin-eslint": "^1.8.1",
+    "concurrently": "^9.1.0"
   },
   "dependencies": {
     "axios": "^1.7.9",
